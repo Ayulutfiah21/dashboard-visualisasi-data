@@ -12,84 +12,56 @@ st.set_page_config(page_title="EraPhone Intelligence | Executive", layout="wide"
 # ==================== 2. CUSTOM CSS: PREMIUM & MODERN UI ====================
 st.markdown("""
 <style>
-    /* Base & Typography */
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
     
-    /* Background Aplikasi (Off-White elegan) */
     .stApp { background-color: #F4F7F9; }
     .block-container { padding-top: 2rem !important; padding-bottom: 3rem !important; max-width: 1500px; }
-    
-    /* Sembunyikan elemen bawaan Streamlit */
     #MainMenu, footer, header { visibility: hidden; }
     
-    /* ==================== KPI CARDS ==================== */
+    /* KPI Cards */
     .kpi-container {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px;
+        padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
+        position: relative; overflow: hidden;
     }
     .kpi-container::before {
         content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #E30613;
     }
-    .kpi-container:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        border-color: #CBD5E1;
-    }
+    .kpi-container:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: #CBD5E1; }
     .kpi-label { font-size: 13px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .kpi-value { font-size: 32px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.03em; }
     .kpi-sub { font-size: 13px; font-weight: 500; color: #10B981; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
     
-    /* ==================== SECTION HEADERS ==================== */
+    /* Section Headers */
     .section-header {
         font-size: 20px; font-weight: 800; color: #0F172A;
         margin: 3rem 0 1.5rem 0; padding-bottom: 12px;
-        border-bottom: 2px solid #E2E8F0;
-        display: flex; align-items: center; gap: 10px;
+        border-bottom: 2px solid #E2E8F0; display: flex; align-items: center; gap: 10px;
     }
-    .section-header::before {
-        content: ''; display: inline-block; width: 6px; height: 24px; background: #E30613; border-radius: 4px;
-    }
+    .section-header::before { content: ''; display: inline-block; width: 6px; height: 24px; background: #E30613; border-radius: 4px; }
 
-    /* ==================== SIMULATOR PANEL ==================== */
+    /* Simulator Panel */
     .sim-panel {
         background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-        border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
     }
     
-    /* ==================== TABS ==================== */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px; background-color: transparent; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px;
-    }
-    .stTabs [data-baseweb="tab"] {
-        background-color: transparent; border: none; border-radius: 8px;
-        padding: 10px 20px; color: #64748B; font-weight: 600; transition: all 0.2s;
-    }
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] { gap: 8px; background-color: transparent; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; }
+    .stTabs [data-baseweb="tab"] { background-color: transparent; border: none; border-radius: 8px; padding: 10px 20px; color: #64748B; font-weight: 600; transition: all 0.2s; }
     .stTabs [data-baseweb="tab"]:hover { background-color: #F1F5F9; color: #0F172A; }
-    .stTabs [aria-selected="true"] {
-        background-color: #E30613 !important; color: white !important;
-        box-shadow: 0 4px 6px -1px rgba(227, 6, 19, 0.2);
-    }
+    .stTabs [aria-selected="true"] { background-color: #E30613 !important; color: white !important; box-shadow: 0 4px 6px -1px rgba(227, 6, 19, 0.2); }
 
-    /* ==================== RECOMMENDATION CARDS ==================== */
+    /* Recommendation Cards */
     .rec-card {
         background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px;
         border: 1px solid #E2E8F0; border-left: 6px solid #E30613;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s;
     }
     .rec-card:hover { border-color: #CBD5E1; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-    .rec-badge { 
-        display: inline-block; padding: 4px 10px; border-radius: 6px; 
-        font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-        background: #FEF2F2; color: #E30613; margin-bottom: 8px;
-    }
+    .rec-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: #FEF2F2; color: #E30613; margin-bottom: 8px; }
     .rec-title { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
     .rec-desc { font-size: 13px; color: #475569; line-height: 1.5; }
 </style>
@@ -114,7 +86,7 @@ def load_all_data():
 data = load_all_data()
 tx_df = data['tx']
 
-# ==================== 4. SIDEBAR FILTER ====================
+# ==================== 4. SIDEBAR ====================
 with st.sidebar:
     st.markdown("### 🎯 Global Filters")
     st.markdown("---")
@@ -123,10 +95,8 @@ with st.sidebar:
         selected_brand = st.multiselect("Pilih Brand", brands, default=["Semua Brand"])
         if "Semua Brand" not in selected_brand and selected_brand:
             tx_df = tx_df[tx_df['brand'].isin(selected_brand)]
-    
     st.markdown("---")
     st.caption("EraPhone Intelligence Suite")
-    st.caption("v6.0 | Manager Mode")
 
 # ==================== 5. HEADER ====================
 st.markdown("""
@@ -135,9 +105,7 @@ st.markdown("""
         <h1 style="font-size: 36px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.03em;">EraPhone Intelligence</h1>
         <p style="font-size: 15px; color: #64748B; margin: 4px 0 0 0; font-weight: 500;">Advanced Business Intelligence & Decision Support System</p>
     </div>
-    <div style="background: #E30613; color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em;">
-        LIVE DATA
-    </div>
+    <div style="background: #E30613; color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em;">LIVE DATA</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -153,7 +121,7 @@ with col2: st.markdown(f'<div class="kpi-container"><div class="kpi-label">Total
 with col3: st.markdown(f'<div class="kpi-container"><div class="kpi-label">Rata-rata / Transaksi</div><div class="kpi-value">Rp {avg_tx/1_000:,.0f} K</div><div class="kpi-sub">Basket Size</div></div>', unsafe_allow_html=True)
 with col4: st.markdown(f'<div class="kpi-container"><div class="kpi-label">Top Brand</div><div class="kpi-value">{top_brand}</div><div class="kpi-sub">Berdasarkan Revenue</div></div>', unsafe_allow_html=True)
 
-# ==================== 7. SCENARIO SIMULATOR ====================
+# ==================== 7. SCENARIO SIMULATOR (FIXED) ====================
 st.markdown('<div class="section-header">Scenario Simulator (What-If Analysis)</div>', unsafe_allow_html=True)
 
 col_sim1, col_sim2 = st.columns([1, 3])
@@ -172,36 +140,53 @@ with col_sim1:
     st.markdown('</div>', unsafe_allow_html=True)
 
 with col_sim2:
-    fc_df = data['fc']
     hist_df = data['hist']
+    fc_df = data['fc']
     
     if not fc_df.empty and 'forecast_revenue' in fc_df.columns:
+        # Kalkulasi Simulasi
         fc_df['simulated_revenue'] = fc_df['forecast_revenue'] * multiplier
+        # Kalkulasi Simulasi Batas Atas & Bawah (Confidence Interval)
+        if 'lower_ci' in fc_df.columns and 'upper_ci' in fc_df.columns:
+            fc_df['sim_lower_ci'] = fc_df['lower_ci'] * multiplier
+            fc_df['sim_upper_ci'] = fc_df['upper_ci'] * multiplier
         
         fig_sim = go.Figure()
         
+        # 1. Plot Historis (Gunakan 'tanggal_order' sesuai CSV Anda)
         if not hist_df.empty and 'revenue' in hist_df.columns:
             fig_sim.add_trace(go.Scatter(
-                x=pd.to_datetime(hist_df['date']), y=hist_df['revenue'],
+                x=pd.to_datetime(hist_df['tanggal_order']), y=hist_df['revenue'],
                 name='Historis (Aktual)', mode='lines', line=dict(color='#334155', width=2)
             ))
         
+        # 2. Plot Confidence Interval (Area Transparan)
+        if 'sim_lower_ci' in fc_df.columns and 'sim_upper_ci' in fc_df.columns:
+            fig_sim.add_trace(go.Scatter(
+                x=pd.concat([pd.to_datetime(fc_df['tanggal']), pd.to_datetime(fc_df['tanggal'])[::-1]]),
+                y=pd.concat([fc_df['sim_upper_ci'], fc_df['sim_lower_ci'][::-1]]),
+                fill='toself', fillcolor='rgba(227, 6, 19, 0.08)',
+                line=dict(color='rgba(255,255,255,0)'),
+                name='Confidence Interval', hoverinfo='skip', showlegend=True
+            ))
+        
+        # 3. Plot Forecast Baseline
         fig_sim.add_trace(go.Scatter(
-            x=pd.to_datetime(fc_df['date']), y=fc_df['forecast_revenue'],
+            x=pd.to_datetime(fc_df['tanggal']), y=fc_df['forecast_revenue'],
             name='Forecast Baseline', mode='lines', line=dict(color='#94A3B8', width=2, dash='dot')
         ))
         
+        # 4. Plot Simulasi Skenario
         fig_sim.add_trace(go.Scatter(
-            x=pd.to_datetime(fc_df['date']), y=fc_df['simulated_revenue'],
-            name='Simulasi Skenario', mode='lines+markers', line=dict(color='#E30613', width=3),
-            fill='tonexty', fillcolor='rgba(227, 6, 19, 0.1)'
+            x=pd.to_datetime(fc_df['tanggal']), y=fc_df['simulated_revenue'],
+            name='Simulasi Skenario', mode='lines+markers', line=dict(color='#E30613', width=3)
         ))
         
         fig_sim.update_layout(
             margin=dict(l=0, r=0, t=20, b=0), height=400,
             plot_bgcolor='white', paper_bgcolor='white', hovermode='x unified',
             legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1, font=dict(color='#475569')),
-            xaxis=dict(showgrid=False, linecolor='#E2E8F0'),
+            xaxis=dict(showgrid=False, linecolor='#E2E8F0', tickformat='%b %Y'),
             yaxis=dict(showgrid=True, gridcolor='#F1F5F9', linecolor='#E2E8F0')
         )
         st.plotly_chart(fig_sim, use_container_width=True, config={'displayModeBar': False})
@@ -209,7 +194,7 @@ with col_sim2:
         total_sim = fc_df['simulated_revenue'].sum()
         st.markdown(f"<div style='background: #FEF2F2; color: #E30613; padding: 12px; border-radius: 8px; font-weight: 600; text-align: center;'>Total Proyeksi Pendapatan (Skenario): Rp {total_sim/1_000_000:,.1f} Jt</div>", unsafe_allow_html=True)
     else:
-        st.error("Data Forecast tidak ditemukan.")
+        st.error("Data Forecast tidak valid atau kolom 'forecast_revenue' tidak ditemukan.")
 
 # ==================== 8. PRODUCT PORTFOLIO ====================
 st.markdown('<div class="section-header">Product Portfolio Analysis</div>', unsafe_allow_html=True)
