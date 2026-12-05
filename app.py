@@ -105,7 +105,14 @@ with col_chart:
         fig_sim = go.Figure()
         if not hist_df.empty:
             hist_date = 'tanggal_order' if 'tanggal_order' in hist_df.columns else hist_df.columns[0]
-            fig_sim.add_trace(go.Scatter(x=pd.to_datetime(hist_df[hist_date]), y=hist_df['revenue'], name='Historis', mode='lines', line=dict(color='#1E293B', width=2.5)))
+            fig_sim.add_trace(go.Scatter(
+            x=pd.to_datetime(hist_df[hist_date]), 
+            y=hist_df['revenue'], 
+            name='Historis', 
+            mode='lines', 
+            line=dict(color='#1E293B', width=2.5),
+            hovertemplate='<b>%{x|%B %Y}</b><br>Pendapatan: Rp %{y:,.0f}<extra></extra>' 
+        ))
         
         if 'lower_ci' in fc_df.columns and 'upper_ci' in fc_df.columns:
             fig_sim.add_trace(go.Scatter(
