@@ -6,18 +6,20 @@ import plotly.graph_objects as go
 import os
 
 # ==================== 1. KONFIGURASI ====================
-st.set_page_config(page_title="EraPhone Executive", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="EraPhone Retail Analytics", layout="wide", initial_sidebar_state="collapsed")
 
 # Suntikan Tema Bawaan (Light Mode)
 st._config.set_option(f"theme.base", "light")
 st._config.set_option(f"theme.primaryColor", "#E30613")
-st._config.set_option(f"theme.backgroundColor", "#F8FAFC") # Latar belakang sangat terang
+st._config.set_option(f"theme.backgroundColor", "#F8FAFC")
 st._config.set_option(f"theme.secondaryBackgroundColor", "#FFFFFF")
 st._config.set_option(f"theme.textColor", "#0F172A")
 
-# ==================== 2. CSS UI/UX PREMIUM ====================
+# ==================== 2. CSS UI/UX PREMIUM RETAIL ====================
 st.markdown("""
 <style>
+    /* Import FontAwesome untuk Ikon Profesional */
+    @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     
     /* Sembunyikan toolbar */
@@ -28,48 +30,51 @@ st.markdown("""
     
     /* Layout Global */
     html, body, [class*="css"], .stApp { font-family: 'Inter', sans-serif !important; }
-    .block-container { padding-top: 3rem !important; max-width: 1400px; }
+    .block-container { padding-top: 1rem !important; max-width: 1400px; }
+    
+    /* Top Navigation Bar Ritel */
+    .top-nav {
+        display: flex; justify-content: space-between; align-items: center;
+        background: #FFFFFF; padding: 16px 24px; border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 30px;
+        border: 1px solid #E2E8F0;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; color: #0F172A; }
+    .nav-logo i { color: #E30613; font-size: 24px; }
+    .nav-status { 
+        background: #F0FDF4; color: #16A34A; padding: 6px 12px; 
+        border-radius: 20px; font-size: 13px; font-weight: 700; 
+        display: flex; align-items: center; gap: 6px;
+    }
     
     /* KPI Grid Modern */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
     .kpi-card { 
-        background: #FFFFFF; 
-        border-radius: 16px; 
-        padding: 24px; 
+        background: #FFFFFF; border-radius: 16px; padding: 24px; 
         border: 1px solid rgba(226, 232, 240, 0.6);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+        display: flex; flex-direction: column; justify-content: space-between;
         transition: all 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
     }
-    .kpi-card:hover { 
-        transform: translateY(-4px); 
-        box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.05);
-        border-color: #E2E8F0;
-    }
-    .kpi-title { font-size: 13px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
-    .kpi-value { font-size: 28px; font-weight: 800; color: #0F172A; margin-bottom: 8px; line-height: 1.2; }
-    .kpi-desc { font-size: 13px; font-weight: 500; color: #10B981; }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.05); }
+    .kpi-title { font-size: 13px; font-weight: 600; color: #64748B; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;}
+    .kpi-value { font-size: 30px; font-weight: 800; color: #0F172A; margin-bottom: 8px; line-height: 1.2; }
     
     /* Panel Parameter */
     .param-panel {
         background: #FFFFFF; border-radius: 16px; padding: 24px;
         border: 1px solid rgba(226, 232, 240, 0.6);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
-        height: 100%;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); height: 100%;
     }
     .param-title { font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
 
     /* Judul Seksi */
-    .section-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 2.5rem 0 1.5rem 0; letter-spacing: -0.5px; }
+    .section-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 2.5rem 0 1.5rem 0; display: flex; align-items: center; gap: 10px; }
+    .section-title i { color: #E30613; }
     
     /* Tab Modern */
     .stTabs [data-baseweb="tab-list"] { gap: 8px; border-bottom: none; }
-    .stTabs [data-baseweb="tab"] { 
-        background-color: transparent; border: none; padding: 8px 16px; 
-        font-weight: 600; color: #64748B; border-radius: 8px;
-    }
+    .stTabs [data-baseweb="tab"] { background-color: transparent; border: none; padding: 8px 16px; font-weight: 600; color: #64748B; border-radius: 8px; }
     .stTabs [aria-selected="true"] { background-color: #FEE2E2 !important; color: #E30613 !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -78,8 +83,7 @@ st.markdown("""
 @st.cache_data
 def load_all_data():
     files = {
-        'tx': 'df_analysis.csv', 'top_prod': 'produk_kelas_A.csv',
-        'mid_prod': 'produk_kelas_B.csv', 'low_prod': 'produk_kelas_C.csv',
+        'tx': 'df_analysis.csv', 'top_prod': 'produk_kelas_A.csv', 'mid_prod': 'produk_kelas_B.csv', 'low_prod': 'produk_kelas_C.csv',
         'bundles': 'decision_bundling.csv', 'cross_sell': 'decision_cross_selling.csv',
         'hist': 'time_series_revenue_actual.csv', 'fc': 'time_series_revenue_forecast.csv'
     }
@@ -94,10 +98,23 @@ def load_all_data():
 data = load_all_data()
 tx_df = data['tx']
 
-# ==================== 4. HEADER & KPI ====================
-st.markdown("<h1 style='font-size: 34px; font-weight: 800; margin: 0; letter-spacing: -1px; color: #0F172A;'>EraPhone Intelligence</h1>", unsafe_allow_html=True)
-st.markdown("<p style='color: #64748B; font-size: 16px; margin-bottom: 2rem;'>Executive Cockpit & Decision Support</p>", unsafe_allow_html=True)
+# ==================== 4. TOP NAVIGATION BAR ====================
+st.markdown("""
+<div class="top-nav">
+    <div class="nav-logo">
+        <i class="fa-solid fa-store"></i>
+        EraPhone Retail Intelligence
+    </div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <span style="color: #64748B; font-size: 14px; font-weight: 500;"><i class="fa-regular fa-calendar"></i> Data Real-time</span>
+        <span class="nav-status">
+            <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Toko Buka
+        </span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
+# ==================== 5. KPI CARDS ====================
 if not tx_df.empty and 'total_value' in tx_df.columns:
     total_rev = tx_df['total_value'].sum()
     total_tx = len(tx_df)
@@ -105,49 +122,46 @@ if not tx_df.empty and 'total_value' in tx_df.columns:
     avg_basket = total_rev / total_tx if total_tx > 0 else 0
     total_brands = tx_df['brand'].nunique() if 'brand' in tx_df.columns else 0
 
-    # Format string agar tidak terpotong
     rev_str = f"Rp {total_rev/1_000_000_000:,.2f} M" if total_rev >= 1_000_000_000 else f"Rp {total_rev/1_000_000:,.1f} Jt"
     basket_str = f"Rp {avg_basket/1_000:,.0f} K"
 
     st.markdown(f"""
     <div class="kpi-grid">
         <div class="kpi-card">
-            <div class="kpi-title">Total Pendapatan</div>
+            <div class="kpi-title"><i class="fa-solid fa-wallet" style="color: #E30613;"></i> Total Pendapatan</div>
             <div class="kpi-value">{rev_str}</div>
-            <div class="kpi-desc">▲ Pendapatan Kotor</div>
+            <div class="kpi-desc" style="color: #10B981; font-weight: 600;">▲ Pendapatan Kotor</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-title">Total Transaksi</div>
+            <div class="kpi-title"><i class="fa-solid fa-receipt" style="color: #3B82F6;"></i> Total Transaksi</div>
             <div class="kpi-value">{total_tx:,}</div>
-            <div class="kpi-desc" style="color:#64748B;">Struk berhasil</div>
+            <div class="kpi-desc" style="color: #64748B; font-weight: 500;">Struk berhasil</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-title">Rata-rata Belanja</div>
+            <div class="kpi-title"><i class="fa-solid fa-cart-shopping" style="color: #F59E0B;"></i> Rata-rata Belanja</div>
             <div class="kpi-value">{basket_str}</div>
-            <div class="kpi-desc" style="color:#64748B;">Per transaksi</div>
+            <div class="kpi-desc" style="color: #64748B; font-weight: 500;">Per transaksi</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-title">Produk & Merek</div>
+            <div class="kpi-title"><i class="fa-solid fa-boxes-stacked" style="color: #10B981;"></i> Produk & Merek</div>
             <div class="kpi-value">{total_prod} / {total_brands}</div>
-            <div class="kpi-desc" style="color:#64748B;">SKU / Brand</div>
+            <div class="kpi-desc" style="color: #64748B; font-weight: 500;">SKU / Brand Aktif</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-# ==================== 5. GRAFIK & PARAMETER ====================
-st.markdown('<div class="section-title">Proyeksi Pendapatan & Simulasi</div>', unsafe_allow_html=True)
+# ==================== 6. GRAFIK & PARAMETER ====================
+st.markdown('<div class="section-title"><i class="fa-solid fa-chart-line"></i> Proyeksi Pendapatan & Simulasi</div>', unsafe_allow_html=True)
 
 col_param, col_chart = st.columns([1, 3], gap="large")
 
 with col_param:
-    # Kotak pembungkus parameter
     st.markdown("""
     <div class="param-panel">
-        <div class="param-title">⚙️ Parameter Simulasi</div>
+        <div class="param-title"><i class="fa-solid fa-sliders" style="color: #E30613;"></i> Parameter Simulasi</div>
     </div>
     """, unsafe_allow_html=True)
     
-    # Slider diletakkan di atas kotak (menggunakan trik margin negatif untuk visual)
     st.markdown("<div style='margin-top: -80px; padding: 0 20px;'>", unsafe_allow_html=True)
     growth = st.slider("Target Pertumbuhan (%)", -20, 50, 5)
     basket = st.slider("Kenaikan Belanja (%)", 0, 30, 10)
@@ -169,58 +183,24 @@ with col_chart:
         fc_df['simulated'] = fc_df['forecast_revenue'] * multiplier
         
         fig_sim = go.Figure()
-        
-        # 1. Historis (Gradient Area)
         if not hist_df.empty:
             hist_date = 'tanggal_order' if 'tanggal_order' in hist_df.columns else hist_df.columns[0]
             hist_df[hist_date] = pd.to_datetime(hist_df[hist_date]).dt.date
-            
-            fig_sim.add_trace(go.Scatter(
-                x=hist_df[hist_date], y=hist_df['revenue'], name='Historis', 
-                mode='lines', line=dict(color='#1E293B', width=3),
-                fill='tozeroy', fillcolor='rgba(30, 41, 59, 0.04)', 
-                hovertemplate='<b>%{x|%d %B %Y}</b><br>Pendapatan: Rp %{y:,.0f}<extra></extra>'
-            ))
+            fig_sim.add_trace(go.Scatter(x=hist_df[hist_date], y=hist_df['revenue'], name='Historis', mode='lines', line=dict(color='#1E293B', width=3), fill='tozeroy', fillcolor='rgba(30, 41, 59, 0.04)', hovertemplate='<b>%{x|%d %B %Y}</b><br>Pendapatan: Rp %{y:,.0f}<extra></extra>'))
         
-        # 2. Batas Keyakinan
         if 'lower_ci' in fc_df.columns and 'upper_ci' in fc_df.columns:
-            fig_sim.add_trace(go.Scatter(
-                x=pd.concat([pd.Series(fc_df[fc_date]), pd.Series(fc_df[fc_date])[::-1]]),
-                y=pd.concat([fc_df['upper_ci'] * multiplier, (fc_df['lower_ci'] * multiplier)[::-1]]),
-                fill='toself', fillcolor='rgba(227, 6, 19, 0.08)', line=dict(color='rgba(255,255,255,0)'), 
-                name='Batas Keyakinan', hoverinfo='skip'
-            ))
+            fig_sim.add_trace(go.Scatter(x=pd.concat([pd.Series(fc_df[fc_date]), pd.Series(fc_df[fc_date])[::-1]]), y=pd.concat([fc_df['upper_ci'] * multiplier, (fc_df['lower_ci'] * multiplier)[::-1]]), fill='toself', fillcolor='rgba(227, 6, 19, 0.08)', line=dict(color='rgba(255,255,255,0)'), name='Batas Keyakinan', hoverinfo='skip'))
         
-        # 3. Prediksi Awal
-        fig_sim.add_trace(go.Scatter(
-            x=fc_df[fc_date], y=fc_df['forecast_revenue'], name='Prediksi Awal', 
-            mode='lines', line=dict(color='#94A3B8', width=2, dash='dot'),
-            hovertemplate='<b>%{x|%d %B %Y}</b><br>Prediksi: Rp %{y:,.0f}<extra></extra>'
-        ))
+        fig_sim.add_trace(go.Scatter(x=fc_df[fc_date], y=fc_df['forecast_revenue'], name='Prediksi Awal', mode='lines', line=dict(color='#94A3B8', width=2, dash='dot'), hovertemplate='<b>%{x|%d %B %Y}</b><br>Prediksi: Rp %{y:,.0f}<extra></extra>'))
+        fig_sim.add_trace(go.Scatter(x=fc_df[fc_date], y=fc_df['simulated'], name='Simulasi', mode='lines+markers', line=dict(color='#E30613', width=3), marker=dict(size=8, symbol='circle'), hovertemplate='<b>%{x|%d %B %Y}</b><br>Simulasi: Rp %{y:,.0f}<extra></extra>'))
         
-        # 4. Simulasi
-        fig_sim.add_trace(go.Scatter(
-            x=fc_df[fc_date], y=fc_df['simulated'], name='Simulasi', 
-            mode='lines+markers', line=dict(color='#E30613', width=3), marker=dict(size=8, symbol='circle'),
-            hovertemplate='<b>%{x|%d %B %Y}</b><br>Simulasi: Rp %{y:,.0f}<extra></extra>'
-        ))
-        
-        # Layout Grafik Modern
-        fig_sim.update_layout(
-            template="plotly_white", height=400,
-            margin=dict(l=0, r=0, t=10, b=0),
-            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)',
-            legend=dict(orientation='h', yanchor='bottom', y=1.05, xanchor='right', x=1, title=None),
-            hovermode="x unified",
-            xaxis=dict(showgrid=False, tickformat="%d %b", hoverformat="%d %B %Y"),
-            yaxis=dict(showgrid=True, gridcolor='#F1F5F9')
-        )
+        fig_sim.update_layout(template="plotly_white", height=400, margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', legend=dict(orientation='h', yanchor='bottom', y=1.05, xanchor='right', x=1, title=None), hovermode="x unified", xaxis=dict(showgrid=False, tickformat="%d %b", hoverformat="%d %B %Y"), yaxis=dict(showgrid=True, gridcolor='#F1F5F9'))
         st.plotly_chart(fig_sim, use_container_width=True, config={'displayModeBar': False})
     else:
         st.info("Data Forecast tidak ditemukan.")
 
-# ==================== 6. PRODUCT PORTFOLIO ====================
-st.markdown('<div class="section-title">Portofolio Produk (Pareto ABC)</div>', unsafe_allow_html=True)
+# ==================== 7. PRODUCT PORTFOLIO ====================
+st.markdown('<div class="section-title"><i class="fa-solid fa-layer-group"></i> Portofolio Produk (Pareto ABC)</div>', unsafe_allow_html=True)
 
 tab_a, tab_b, tab_c = st.tabs(["Kelas A (Terlaris)", "Kelas B (Menengah)", "Kelas C (Lambat)"])
 
@@ -232,18 +212,11 @@ def render_abc(df, color):
         y_col = 'nama_barang' if 'nama_barang' in df.columns else df.columns[0]
         fig = px.bar(df.head(10), x=x_col, y=y_col, orientation='h', color_discrete_sequence=[color], text=x_col)
         fig.update_traces(texttemplate='Rp %{text:,.0f}', textposition='outside', marker_line_width=0)
-        fig.update_layout(
-            template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0), 
-            yaxis=dict(categoryorder='total ascending', title=''), xaxis=dict(title=''),
-            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)'
-        )
+        fig.update_layout(template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0), yaxis=dict(categoryorder='total ascending', title=''), xaxis=dict(title=''), plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
     with c2:
         fig_pie = px.pie(df.head(5), values=x_col, names=y_col, hole=0.6, color_discrete_sequence=px.colors.sequential.Reds_r)
-        fig_pie.update_layout(
-            template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0), showlegend=False,
-            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)'
-        )
+        fig_pie.update_layout(template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0), showlegend=False, plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)')
         fig_pie.update_traces(textposition='inside', textinfo='percent', textfont=dict(color='white'))
         st.plotly_chart(fig_pie, use_container_width=True, config={'displayModeBar': False})
 
@@ -251,35 +224,46 @@ with tab_a: render_abc(data['top_prod'], "#E30613")
 with tab_b: render_abc(data['mid_prod'], "#F59E0B")
 with tab_c: render_abc(data['low_prod'], "#10B981")
 
-# ==================== 7. BUNDLING & CROSS-SELL ====================
-st.markdown('<div class="section-title">Peluang Penjualan Tambahan</div>', unsafe_allow_html=True)
+# ==================== 8. BUNDLING & CROSS-SELL (MODAL) ====================
+st.markdown('<div class="section-title"><i class="fa-solid fa-tags"></i> Peluang Penjualan Tambahan</div>', unsafe_allow_html=True)
 
-bi_tab1, bi_tab2 = st.tabs(["Paket Bundling", "Cross-Selling"])
+@st.dialog("Detail Rekomendasi Produk", width="large")
+def show_detail_modal(row, type_title):
+    st.markdown(f"### {type_title}")
+    st.markdown("**Pelanggan Membeli Produk Ini:**")
+    st.info(row.get('antecedents', 'Tidak ada data'))
+    st.markdown("**Sistem Menyarankan untuk Menawarkan Ini:**")
+    st.success(row.get('consequents', 'Tidak ada data'))
+    st.markdown("---")
+    col1, col2 = st.columns(2)
+    with col1: st.metric("Tingkat Keyakinan (Confidence)", f"{row.get('confidence', 0)*100:.1f}%")
+    with col2: st.metric("Potensi Kenaikan (Lift)", f"{row.get('lift', 0):.1f}x Lipat")
+    st.caption(f"**Strategi Bisnis:** {row.get('business_strategy', 'N/A')} | **Prioritas:** {row.get('execution_priority', 'N/A')}")
 
-def render_recs(df):
+def render_recs_retail(df, tab_key):
     if df.empty: return st.info("Data tidak tersedia.")
-    top = df.head(4)
-    cols = st.columns(2, gap="medium")
-    for idx, (_, row) in enumerate(top.iterrows()):
-        ant = str(row.get('antecedents', ''))[:35]
-        con = str(row.get('consequents', ''))[:35]
-        lift = row.get('lift', 0)
+    top_items = df.sort_values('business_score', ascending=False).head(6) if 'business_score' in df.columns else df.head(6)
+    cols = st.columns(3, gap="medium")
+    for idx, (_, row) in enumerate(top_items.iterrows()):
+        ant = str(row.get('antecedents', '')); con = str(row.get('consequents', '')); lift = row.get('lift', 0)
+        ant_short = ant[:35] + "..." if len(ant) > 35 else ant
+        con_short = con[:35] + "..." if len(con) > 35 else con
         
-        with cols[idx % 2]:
+        with cols[idx % 3]:
             st.markdown(f"""
-            <div style="background: #FFFFFF; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #F1F5F9;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <span style="background: #F0FDF4; color: #16A34A; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;">Potensi {lift:.1f}x</span>
-                    <span style="color: #94A3B8; font-size: 12px;">Rekomendasi</span>
+            <div style="background: #FFFFFF; border-radius: 12px; padding: 20px; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                    <span style="background: #FFFBEB; color: #D97706; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; border: 1px solid #FDE68A;"><i class="fa-solid fa-bolt"></i> Peluang {lift:.1f}x</span>
                 </div>
-                <div style="font-size: 14px; font-weight: 600; color: #1E293B; margin-bottom: 8px; line-height: 1.4;">
-                    <span style="color: #64748B; font-weight: 400;">Jika beli:</span> {ant}...
-                </div>
-                <div style="font-size: 14px; font-weight: 700; color: #E30613; background: #FEF2F2; padding: 12px; border-radius: 8px;">
-                    ➔ Tawarkan: {con}...
-                </div>
+                <div style="font-size: 13px; color: #64748B; margin-bottom: 4px;">Pelanggan membeli:</div>
+                <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin-bottom: 12px; line-height: 1.4; height: 40px; overflow: hidden;">{ant_short}</div>
+                <div style="font-size: 13px; color: #E30613; font-weight: 600; margin-bottom: 4px;"><i class="fa-solid fa-arrow-right"></i> Tawarkan:</div>
+                <div style="font-size: 14px; font-weight: 800; color: #0F172A; line-height: 1.4; height: 40px; overflow: hidden;">{con_short}</div>
             </div>
             """, unsafe_allow_html=True)
+            if st.button("🔍 Lihat Detail", key=f"btn_{tab_key}_{idx}", use_container_width=True):
+                show_detail_modal(row, f"Peluang {tab_key}")
 
-with bi_tab1: render_recs(data['bundles'])
-with bi_tab2: render_recs(data['cross_sell'])
+bi_tab1, bi_tab2 = st.tabs(["Paket Bundling (Hemat)", "Rekomendasi Cross-Selling"])
+with bi_tab1: render_recs_retail(data['bundles'], "Bundling")
+with bi_tab2: render_recs_retail(data['cross_sell'], "Cross-Selling")
