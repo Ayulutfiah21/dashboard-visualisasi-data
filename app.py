@@ -98,40 +98,78 @@ with col_param:
 with col_chart:
     hist_df = data['hist']
     fc_df = data['fc']
+    
     if not fc_df.empty and 'forecast_revenue' in fc_df.columns:
         fc_date = 'tanggal' if 'tanggal' in fc_df.columns else fc_df.columns[0]
+        
+        # Pastikan tipe data tanggal
+        fc_df[fc_date] = pd.to_datetime(fc_df[fc_date])
+        hist_df['tanggal_order'] = pd.to_datetime(hist_df['tanggal_order'])
+        
+        # Buat DataFrame simulasi
         fc_df['simulated'] = fc_df['forecast_revenue'] * multiplier
         
         fig_sim = go.Figure()
-        if not hist_df.empty:
-            hist_date = 'tanggal_order' if 'tanggal_order' in hist_df.columns else hist_df.columns[0]
-            fig_sim.add_trace(go.Scatter(
-            x=pd.to_datetime(hist_df[hist_date]), 
-            y=hist_df['revenue'], 
-            name='Historis', 
-            mode='lines', 
-            line=dict(color='#1E293B', width=2.5),
-            hovertemplate='<b>%{x|%B %Y}</b><br>Pendapatan: Rp %{y:,.0f}<extra></extra>' 
-        ))
         
-        if 'lower_ci' in fc_df.columns and 'upper_ci' in fc_df.columns:
+        # 1. Plot Historis
+        if not hist_df.empty:
             fig_sim.add_trace(go.Scatter(
-                x=pd.concat([pd.to_datetime(fc_df[fc_date]), pd.to_datetime(fc_df[fc_date])[::-1]]),
-                y=pd.concat([fc_df['upper_ci'] * multiplier, (fc_df['lower_ci'] * multiplier)[::-1]]),
-                fill='toself', fillcolor='rgba(148, 163, 184, 0.2)', line=dict(color='rgba(255,255,255,0)'), name='Batas Keyakinan', hoverinfo='skip'
+                x=hist_df['tanggal_order'], 
+                y=hist_df['revenue'], 
+                name='Historis', 
+                mode='lines', 
+                line=dict(color='#1E293B', width=2.5),
+                hovertemplate='<b>%{x|%B %Y}</b><br>Pendapatan: Rp %{y:,.0f}<extra></extra>'
             ))
         
-        fig_sim.add_trace(go.Scatter(x=pd.to_datetime(fc_df[fc_date]), y=fc_df['forecast_revenue'], name='Prediksi Awal', mode='lines', line=dict(color='#94A3B8', width=2, dash='dot')))
-        fig_sim.add_trace(go.Scatter(x=pd.to_datetime(fc_df[fc_date]), y=fc_df['simulated'], name='Simulasi', mode='lines+markers', line=dict(color='#E30613', width=3), marker=dict(size=8)))
+        # 2. Plot Batas Keyakinan
+        if 'lower_ci' in fc_df.columns and 'upper_ci' in fc_df.columns:
+            fig_sim.add_trace(go.Scatter(
+                x=pd.concat([fc_df[fc_date], fc_df[fc_date][::-1]]),
+                y=pd.concat([fc_df['upper_ci'] * multiplier, (fc_df['lower_ci'] * multiplier)[::-1]]),
+                fill='toself', 
+                fillcolor='rgba(148, 163, 184, 0.2)', 
+                line=dict(color='rgba(255,255,255,0)'), 
+                name='Batas Keyakinan', 
+                hoverinfo='skip'
+            ))
         
+        # 3. Plot Prediksi Awal
+        fig_sim.add_trace(go.Scatter(
+            x=fc_df[fc_date], 
+            y=fc_df['forecast_revenue'], 
+            name='Prediksi Awal', 
+            mode='lines', 
+            line=dict(color='#94A3B8', width=2, dash='dot'),
+            hovertemplate='<b>%{x|%B %Y}</b><br>Prediksi Awal: Rp %{y:,.0f}<extra></extra>'
+        ))
+        
+        # 4. Plot Simulasi
+        fig_sim.add_trace(go.Scatter(
+            x=fc_df[fc_date], 
+            y=fc_df['simulated'], 
+            name='Simulasi', 
+            mode='lines+markers', 
+            line=dict(color='#E30613', width=3), 
+            marker=dict(size=8),
+            hovertemplate='<b>%{x|%B %Y}</b><br>Simulasi: Rp %{y:,.0f}<extra></extra>'
+        ))
+        
+        # UPDATE LAYOUT: Paksa Sumbu X Hanya Menampilkan Bulan-Tahun (Tickformat)
         fig_sim.update_layout(
-            template="plotly_white", height=350, margin=dict(l=0, r=0, t=10, b=0),
-            legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1)
+            template="plotly_white", 
+            height=350, 
+            margin=dict(l=0, r=0, t=10, b=0),
+            legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1),
+            xaxis=dict(
+                tickformat="%b %Y", # Memaksa sumbu X hanya menampilkan "May 2025", "Jun 2025", dst.
+                hoverformat="%B %Y" # Memaksa hover hanya menampilkan "Mei 2025", bukan tanggal lengkap
+            )
         )
+        
         st.plotly_chart(fig_sim, use_container_width=True, config={'displayModeBar': False})
     else:
         st.info("Data Forecast tidak ditemukan.")
-
 # ==================== 6. PRODUCT PORTFOLIO ====================
 st.markdown('<div class="section-title">Portofolio Produk (Pareto ABC)</div>', unsafe_allow_html=True)
 
