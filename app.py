@@ -9,22 +9,26 @@ import os
 st.set_page_config(
     page_title="EraPhone Cockpit", 
     layout="wide", 
-    initial_sidebar_state="collapsed" # Sidebar default tertutup
+    initial_sidebar_state="collapsed" 
 )
 
-# ==================== 2. SUNTIKAN TEMA (ANTI CRASH & PASTI TERANG) ====================
-# Menggunakan parameter bawaan Streamlit yang tidak akan pernah ditimpa sistem
-if "theme" not in st.session_state:
-    st._config.set_option(f"theme.base", "light")
-    st._config.set_option(f"theme.primaryColor", "#E30613")
-    st._config.set_option(f"theme.backgroundColor", "#F8FAFC")
-    st._config.set_option(f"theme.secondaryBackgroundColor", "#FFFFFF")
-    st._config.set_option(f"theme.textColor", "#0F172A")
-    st.session_state.theme = True
+# Suntikan Tema Bawaan (Anti Dark Mode)
+st._config.set_option(f"theme.base", "light")
+st._config.set_option(f"theme.primaryColor", "#E30613")
+st._config.set_option(f"theme.backgroundColor", "#F8FAFC")
+st._config.set_option(f"theme.secondaryBackgroundColor", "#FFFFFF")
+st._config.set_option(f"theme.textColor", "#0F172A")
 
-# CSS HANYA UNTUK KARTU DAN JARAK (TIDAK MENYENTUH WARNA TEKS)
+# ==================== 2. CSS (SEMBUNYIKAN TOOLBAR GITHUB) ====================
 st.markdown("""
 <style>
+    /* SEMBUNYIKAN TOOLBAR STREAMLIT CLOUD (GitHub, Share, Edit) */
+    header { visibility: hidden !important; }
+    #MainMenu { visibility: hidden !important; }
+    footer { visibility: hidden !important; }
+    [data-testid="stToolbar"] { display: none !important; }
+    
+    /* Layout & Cards */
     .block-container { padding-top: 2rem !important; max-width: 1400px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     .kpi-card { background: #FFFFFF; border-radius: 12px; padding: 20px; border: 1px solid #E2E8F0; border-left: 4px solid #E30613; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
@@ -81,7 +85,6 @@ if not tx_df.empty and 'total_value' in tx_df.columns:
 # ==================== 5. GRAFIK & PARAMETER (DAMPINGAN) ====================
 st.markdown('<div class="section-title">Proyeksi Pendapatan & Simulasi</div>', unsafe_allow_html=True)
 
-# Bagi layar jadi 2: Kiri (1/4) untuk Parameter, Kanan (3/4) untuk Grafik
 col_param, col_chart = st.columns([1, 3])
 
 with col_param:
@@ -114,7 +117,6 @@ with col_chart:
         fig_sim.add_trace(go.Scatter(x=pd.to_datetime(fc_df[fc_date]), y=fc_df['forecast_revenue'], name='Prediksi Awal', mode='lines', line=dict(color='#94A3B8', width=2, dash='dot')))
         fig_sim.add_trace(go.Scatter(x=pd.to_datetime(fc_df[fc_date]), y=fc_df['simulated'], name='Simulasi', mode='lines+markers', line=dict(color='#E30613', width=3), marker=dict(size=8)))
         
-        # Layout Grafik (Tanpa Paksaan CSS, Hanya Template)
         fig_sim.update_layout(
             template="plotly_white", height=350, margin=dict(l=0, r=0, t=10, b=0),
             legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1)
