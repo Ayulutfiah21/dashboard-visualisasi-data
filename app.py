@@ -224,6 +224,92 @@ with tab_a: render_abc(data['top_prod'], "#E30613")
 with tab_b: render_abc(data['mid_prod'], "#F59E0B")
 with tab_c: render_abc(data['low_prod'], "#10B981")
 
+# ==================== 8. PORTOFOLIO MEREK (BRAND) ====================
+st.markdown('<div class="section-title"><i class="fa-solid fa-copyright"></i> Portofolio Merek (Brand)</div>', unsafe_allow_html=True)
+
+# Cek apakah kolom brand ada
+if not tx_df.empty and 'brand' in tx_df.columns:
+    # Agregasi data per brand
+    brand_df = tx_df.groupby('brand').agg(
+        total_revenue=('total_value', 'sum'),
+        total_qty=('quantity', 'sum') if 'quantity' in tx_df.columns else ('total_value', 'count'),
+        unique_products=('nama_barang', 'nunique') if 'nama_barang' in tx_df.columns else ('total_value', 'count')
+    ).reset_index()
+    
+    brand_df = brand_df.sort_values('total_revenue', ascending=False)
+    total_brand_rev = brand_df['total_revenue'].sum()
+    
+    # Hitung persentase kontribusi
+    brand_df['pct_contribution'] = (brand_df['total_revenue'] / total_brand_rev) * 100
+
+    # Tampilkan 3 Metrik Utama Brand
+    top_brand = brand_df.iloc[0]
+    col_b1, col_b2, col_b3 = st.columns(3)
+    
+    with col_b1:
+        st.markdown(f"""
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="font-size: 13px; color: #64748B; font-weight: 600; text-transform: uppercase;">Merek Teratas</div>
+            <div style="font-size: 24px; font-weight: 800; color: #0F172A; margin-top: 8px;">{top_brand['brand']}</div>
+            <div style="font-size: 13px; color: #10B981; font-weight: 600; margin-top: 4px;">Rp {top_brand['total_revenue']/1_000_000:,.1f} Jt</div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    with col_b2:
+        st.markdown(f"""
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="font-size: 13px; color: #64748B; font-weight: 600; text-transform: uppercase;">Dominasi Top 3</div>
+            <div style="font-size: 24px; font-weight: 800; color: #0F172A; margin-top: 8px;">{brand_df.head(3)['pct_contribution'].sum():.1f}%</div>
+            <div style="font-size: 13px; color: #64748B; font-weight: 500; margin-top: 4px;">Dari total pendapatan</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col_b3:
+        avg_brand_rev = brand_df['total_revenue'].mean()
+        st.markdown(f"""
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="font-size: 13px; color: #64748B; font-weight: 600; text-transform: uppercase;">Rata-rata / Merek</div>
+            <div style="font-size: 24px; font-weight: 800; color: #0F172A; margin-top: 8px;">Rp {avg_brand_rev/1_000_000:,.1f} Jt</div>
+            <div style="font-size: 13px; color: #64748B; font-weight: 500; margin-top: 4px;">{len(brand_df)} merek terdaftar</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # Grafik Portofolio Brand
+    col_b_chart1, col_b_chart2 = st.columns([1.5, 1], gap="large")
+    
+    with col_b_chart1:
+        # Bar Chart Top 10 Brand
+        top_10_brands = brand_df.head(10)
+        fig_brand = px.bar(
+            top_10_brands, x='total_revenue', y='brand', orientation='h',
+            color_discrete_sequence=['#0EA5E9'], text='total_revenue'
+        )
+        fig_brand.update_traces(texttemplate='Rp %{text:,.0f}', textposition='outside', marker_line_width=0)
+        fig_brand.update_layout(
+            template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0),
+            yaxis=dict(categoryorder='total ascending', title='', tickfont=dict(size=12, color='#1E293B')),
+            xaxis=dict(title='', showgrid=True, gridcolor='#F1F5F9'),
+            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)'
+        )
+        st.plotly_chart(fig_brand, use_container_width=True, config={'displayModeBar': False})
+        
+    with col_b_chart2:
+        # Treemap Top 10 Brand (Visualisasi Proporsi yang lebih informatif dari Pie)
+        fig_treemap = px.treemap(
+            top_10_brands, path=['brand'], values='total_revenue',
+            color='pct_contribution', color_continuous_scale='Blues'
+        )
+        fig_treemap.update_layout(
+            template="plotly_white", height=350, margin=dict(l=0, r=0, t=0, b=0),
+            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)'
+        )
+        fig_treemap.update_traces(textinfo="label+percent entry", textfont=dict(size=14))
+        st.plotly_chart(fig_treemap, use_container_width=True, config={'displayModeBar': False})
+else:
+    st.warning("Data merek (kolom 'brand') tidak ditemukan dalam df_analysis.csv.")
+
 # ==================== 8. BUNDLING & CROSS-SELL (MODAL) ====================
 st.markdown('<div class="section-title"><i class="fa-solid fa-tags"></i> Peluang Penjualan Tambahan</div>', unsafe_allow_html=True)
 
