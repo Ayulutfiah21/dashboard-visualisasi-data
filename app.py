@@ -32,19 +32,32 @@ st.markdown("""
     html, body, [class*="css"], .stApp { font-family: 'Inter', sans-serif !important; }
     .block-container { padding-top: 1rem !important; max-width: 1400px; }
     
-    /* Top Navigation Bar Ritel */
+    /* Top Navigation Bar Ritel (VERSI MERAH) */
     .top-nav {
         display: flex; justify-content: space-between; align-items: center;
-        background: #FFFFFF; padding: 16px 24px; border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 30px;
-        border: 1px solid #E2E8F0;
+        background: #E30613; /* Warna Merah */
+        padding: 16px 24px; border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(227, 6, 19, 0.2); /* Shadow kemerahan */
+        margin-bottom: 30px;
+        border: 1px solid #C00510;
     }
-    .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; color: #0F172A; }
-    .nav-logo i { color: #E30613; font-size: 24px; }
+    
+    /* Teks & Ikon di dalam Navbar jadi Putih */
+    .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; color: #FFFFFF; }
+    .nav-logo i { color: #FFFFFF; font-size: 24px; } /* Ikon toko jadi putih */
+    
+    /* Teks Data Real-time jadi Putih */
+    .nav-text { color: #FFFFFF !important; font-size: 14px; font-weight: 500; }
+    .nav-text i { color: #FFFFFF; }
+    
+    /* Badge Toko Buka disesuaikan agar kontras dengan merah */
     .nav-status { 
-        background: #F0FDF4; color: #16A34A; padding: 6px 12px; 
-        border-radius: 20px; font-size: 13px; font-weight: 700; 
+        background: rgba(255, 255, 255, 0.2); 
+        color: #FFFFFF; 
+        padding: 6px 12px; border-radius: 20px; 
+        font-size: 13px; font-weight: 700; 
         display: flex; align-items: center; gap: 6px;
+        backdrop-filter: blur(4px);
     }
     
     /* KPI Grid Modern */
@@ -106,7 +119,7 @@ st.markdown("""
         EraPhone Retail Intelligence
     </div>
     <div style="display: flex; gap: 15px; align-items: center;">
-        <span style="color: #64748B; font-size: 14px; font-weight: 500;"><i class="fa-regular fa-calendar"></i> Data Real-time</span>
+        <span class="nav-text"><i class="fa-regular fa-calendar"></i> Data Real-time</span>
         <span class="nav-status">
             <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Toko Buka
         </span>
